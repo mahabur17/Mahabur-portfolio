@@ -20,11 +20,16 @@ export default function Footer() {
       className="relative z-10 text-center"
       style={{
         borderTop: '1px solid rgba(255,255,255,0.05)',
-        padding:   '3rem 1.5rem 2.5rem',
+        // CHANGED: Reduced vertical padding on mobile using clamp().
+        // Was fixed '3rem 1.5rem 2.5rem' — now scales from 2rem→3rem top,
+        // 1rem→1.5rem sides, 1.5rem→2.5rem bottom based on viewport width.
+        padding: 'clamp(2rem, 5vw, 3rem) clamp(1rem, 4vw, 1.5rem) clamp(1.5rem, 4vw, 2.5rem)',
       }}
     >
       {/* Social links */}
-      <div className="flex justify-center gap-6 mb-6">
+      {/* CHANGED: Reduced gap on mobile (gap-4) vs desktop (gap-6) so icons
+                   don't feel too spread out on narrow screens */}
+      <div className="flex justify-center gap-4 md:gap-6 mb-5 md:mb-6">
         {socialLinks.map(({ label, href, icon }) => (
           <a
             key={label}
@@ -32,24 +37,26 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200"
+            // CHANGED: Slightly larger tap target on mobile (w-11 h-11) vs desktop (w-10 h-10)
+            // 44px is the recommended minimum touch target size (Apple HIG / WCAG)
+            className="w-11 h-11 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200"
             style={{
-              background:  'rgba(255,255,255,0.04)',
-              border:      '1px solid rgba(255,255,255,0.08)',
-              color:       'var(--text-muted)',
+              background:     'rgba(255,255,255,0.04)',
+              border:         '1px solid rgba(255,255,255,0.08)',
+              color:          'var(--text-muted)',
               textDecoration: 'none',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background   = 'rgba(99,102,241,0.12)'
-              e.currentTarget.style.borderColor  = 'rgba(99,102,241,0.4)'
-              e.currentTarget.style.color        = '#818cf8'
-              e.currentTarget.style.transform    = 'translateY(-2px)'
+              e.currentTarget.style.background  = 'rgba(99,102,241,0.12)'
+              e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'
+              e.currentTarget.style.color       = '#818cf8'
+              e.currentTarget.style.transform   = 'translateY(-2px)'
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background   = 'rgba(255,255,255,0.04)'
-              e.currentTarget.style.borderColor  = 'rgba(255,255,255,0.08)'
-              e.currentTarget.style.color        = 'var(--text-muted)'
-              e.currentTarget.style.transform    = 'translateY(0)'
+              e.currentTarget.style.background  = 'rgba(255,255,255,0.04)'
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
+              e.currentTarget.style.color       = 'var(--text-muted)'
+              e.currentTarget.style.transform   = 'translateY(0)'
             }}
           >
             {icon}
@@ -57,6 +64,7 @@ export default function Footer() {
         ))}
       </div>
 
+      {/* Copyright — no changes needed, already scales fine */}
       <p
         className="text-[0.82rem]"
         style={{ fontFamily: 'var(--font-body)', color: 'var(--text-muted)' }}

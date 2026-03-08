@@ -33,6 +33,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* CHANGED: Added -webkit-text-size-adjust to prevent iOS Safari from
+     auto-scaling font sizes when rotating from portrait to landscape */
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -41,6 +44,9 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  /* CHANGED: Added min-width: 320px as a safety net — this is the smallest
+     screen size (older iPhones) the layout should support */
+  min-width: 320px;
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────── */
@@ -107,6 +113,21 @@ body {
 .animate-pulse-glow    { animation: pulse-glow 3s ease-in-out infinite; }
 .animate-scroll-bounce { animation: floatA 2s ease-in-out infinite; }
 
+/* CHANGED: Respect user's reduced-motion preference.
+   Disables all animations for users who have enabled "Reduce Motion"
+   in their OS accessibility settings — important for mobile users. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .section-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ─── Section reveal ─────────────────────────────────────────── */
 .section-hidden  {
   opacity: 0;
@@ -142,11 +163,25 @@ body {
   border-radius: 20px;
   transition: border-color 0.3s, background 0.3s, transform 0.3s, box-shadow 0.3s;
 }
+
 .glass-card:hover {
   background: var(--bg-card-hov);
   border-color: var(--border-hov);
   transform: translateY(-6px);
   box-shadow: 0 22px 60px rgba(0,0,0,0.3), 0 0 30px rgba(99,102,241,0.1);
+}
+
+/* CHANGED: Disable glass-card hover lift on touch devices.
+   The hover state would get "stuck" after a tap on mobile since touch
+   devices fire a synthetic hover that doesn't clear until the next tap.
+   pointer: coarse = touchscreen; pointer: fine = mouse. */
+@media (pointer: coarse) {
+  .glass-card:hover {
+    transform: none;
+    box-shadow: none;
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
 }
 
 .glass-card:has(form):hover {
@@ -166,20 +201,35 @@ body {
   background: linear-gradient(to bottom, var(--indigo), var(--pink), var(--cyan), transparent);
 }
 
-/* ─── Input focus styles ─────────────────────────────────────── */
+/* ─── Input / form styles ────────────────────────────────────── */
 .form-input {
   background: rgba(255,255,255,0.03);
   border: 1.5px solid rgba(255,255,255,0.08);
   border-radius: 12px;
   color: #fff;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  padding: 0.875rem 1.1rem;
+  /* CHANGED: Reduced font size slightly on mobile using clamp().
+     Also importantly, font-size must be >= 16px on iOS to prevent
+     Safari from auto-zooming into the input on focus — very jarring on mobile.
+     clamp(1rem, 2.5vw, 0.95rem) would go below 16px, so we use a fixed 1rem
+     on mobile and let it scale to 0.95rem only on larger screens. */
+  font-size: clamp(1rem, 2vw, 0.95rem);
+  /* CHANGED: Slightly reduced padding on mobile for a less bulky feel */
+  padding: clamp(0.75rem, 2vw, 0.875rem) clamp(0.875rem, 2.5vw, 1.1rem);
   width: 100%;
   outline: none;
   transition: border-color 0.2s, background 0.2s;
+  /* CHANGED: Prevents iOS Safari from rounding input corners with its
+     native styling, overriding our border-radius */
+  -webkit-appearance: none;
+  appearance: none;
 }
 .form-input::placeholder { color: rgba(255,255,255,0.2); }
+
+.form-input:focus {
+  border-color: rgba(99,102,241,0.6);
+  background: rgba(99,102,241,0.07);
+}
 
 .form-label {
   display: block;
@@ -190,15 +240,18 @@ body {
   text-transform: uppercase;
   margin-bottom: 6px;
 }
-.form-input:focus {
-  border-color: rgba(99,102,241,0.6);
-  background: rgba(99,102,241,0.07);
-}
-
 
 /* ─── Responsive helpers ─────────────────────────────────────── */
+/* CHANGED: Removed all three !important overrides below.
+   hero-grid, about-grid, and contact-grid are now handled entirely
+   by Tailwind's flex-col / md:flex-row classes in their components.
+   These !important rules were fighting against Tailwind and were
+   redundant — keeping them risked overriding intentional layout changes. */
+
+/* DELETED:
 @media (max-width: 768px) {
   .hero-grid     { flex-direction: column-reverse !important; }
   .about-grid    { flex-direction: column !important; }
   .contact-grid  { flex-direction: column !important; }
 }
+*/

@@ -14,24 +14,28 @@ const contactInfo = [
 function InfoCard({ icon, label, value, color }) {
   return (
     <div
-      className="glass-card flex items-center gap-4 px-5 py-4"
+      // CHANGED: Added overflow-hidden so long values (like email) don't break the card layout
+      className="glass-card flex items-center gap-4 px-4 py-4 overflow-hidden"
       style={{ borderRadius: 14 }}
     >
+      {/* CHANGED: Icon size reduced slightly on mobile — w-10 h-10 default, w-11 h-11 on sm+ */}
       <div
-        className="w-11 h-11 rounded-[12px] flex items-center justify-center text-lg flex-shrink-0"
+        className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] flex items-center justify-center text-lg flex-shrink-0"
         style={{ background: `${color}18`, border: `1px solid ${color}44` }}
       >
         {icon}
       </div>
-      <div>
+      {/* CHANGED: min-w-0 allows text to truncate instead of overflowing the card */}
+      <div className="min-w-0">
         <p
           className="text-[0.68rem] uppercase tracking-[0.12em] mb-0.5"
           style={{ fontFamily: 'var(--font-body)', color: 'var(--text-muted)' }}
         >
           {label}
         </p>
+        {/* CHANGED: Added truncate so long email addresses don't overflow on small screens */}
         <p
-          className="text-sm font-medium"
+          className="text-sm font-medium truncate"
           style={{ fontFamily: 'var(--font-body)', color: 'rgba(255,255,255,0.78)' }}
         >
           {value}
@@ -93,28 +97,39 @@ export default function Contact() {
       <SectionLabel>Get In Touch</SectionLabel>
       <SectionTitle>Contact Me</SectionTitle>
 
+      {/* CHANGED: Reduced bottom margin on mobile (mb-8) vs desktop (mb-12).
+                   Removed max-w-[460px] so text uses full width on small screens. */}
       <p
-        className="text-base leading-[1.75] mb-12 max-w-[460px]"
+        className="text-sm md:text-base leading-[1.75] mb-8 md:mb-12 md:max-w-[460px]"
         style={{ fontFamily: 'var(--font-body)', color: 'var(--text-muted)' }}
       >
         Have a project in mind or want to collaborate? I'd love to hear from you.
         Drop a message and I'll get back to you within 24 hours.
       </p>
 
-      <div className="contact-grid flex flex-col md:flex-row gap-10 items-start">
+      {/* Layout already uses flex-col md:flex-row — no change needed here */}
+      <div className="contact-grid flex flex-col md:flex-row gap-8 md:gap-10 items-start">
 
         {/* ── Info cards ── */}
-        <div className="flex flex-col gap-4 md:w-[270px] w-full flex-shrink-0">
+        {/* CHANGED: On mobile, show info cards as a 2-column grid instead of a tall
+                     single-column stack — saves vertical space on small screens.
+                     On md+ it reverts to the original single-column sidebar (flex-col). */}
+        <div className="grid grid-cols-2 md:grid-cols-1 gap-3 md:gap-4 w-full md:w-[270px] md:flex-shrink-0">
           {contactInfo.map((item) => (
             <InfoCard key={item.label} {...item} />
           ))}
         </div>
 
         {/* ── Form ── */}
-        <div className="glass-card flex-1 p-8" style={{ borderRadius: 22, transform: 'none', transition: 'none' }}>
+        {/* CHANGED: Reduced padding on mobile (p-5) vs desktop (p-8) to prevent
+                     the form from feeling cramped inside its glass card */}
+        <div
+          className="glass-card flex-1 w-full p-5 sm:p-8"
+          style={{ borderRadius: 22, transform: 'none', transition: 'none' }}
+        >
           <form onSubmit={handleSubmit} noValidate>
 
-            {/* Row: Name + Email */}
+            {/* Row: Name + Email — already responsive with grid-cols-1 sm:grid-cols-2 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="form-label">Your Name *</label>
@@ -171,13 +186,15 @@ export default function Contact() {
             </div>
 
             {/* Message */}
-            <div className="mb-6">
+            {/* CHANGED: Reduced rows from 5 to 4 on all sizes — saves screen space on
+                         mobile while still giving enough room. minHeight kept at 120px. */}
+            <div className="mb-5 md:mb-6">
               <label className="form-label">Message *</label>
               <textarea
                 required
                 className="form-input resize-y"
                 name="message"
-                rows={5}
+                rows={4}
                 value={form.message}
                 onChange={handleChange}
                 onFocus={() => setFocused('message')}
@@ -188,10 +205,12 @@ export default function Contact() {
             </div>
 
             {/* Submit */}
+            {/* CHANGED: Reduced vertical padding on mobile (py-3) vs desktop (py-4)
+                         so button doesn't feel oversized on small screens */}
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="w-full py-4 rounded-xl font-bold text-white text-base tracking-wide transition-all duration-200"
+              className="w-full py-3 md:py-4 rounded-xl font-bold text-white text-sm md:text-base tracking-wide transition-all duration-200"
               style={{
                 background:  status === 'sending'
                   ? 'rgba(99,102,241,0.4)'
@@ -213,7 +232,7 @@ export default function Contact() {
               {status === 'sending' ? 'Sending…' : 'Send Message →'}
             </button>
 
-            {/* Feedback messages */}
+            {/* Feedback messages — no changes needed, already responsive */}
             {status === 'success' && (
               <p
                 className="mt-4 text-sm text-center px-4 py-3 rounded-xl"
