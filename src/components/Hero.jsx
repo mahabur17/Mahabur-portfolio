@@ -40,7 +40,7 @@ export default function Hero() {
             style={{
               fontFamily:    'var(--font-display)',
               fontWeight:    800,
-              fontSize:      'clamp(2.2rem, 6vw, 4rem)',
+              fontSize:      'clamp(1.8rem, 6vw, 4rem)',
               letterSpacing: '-0.04em',
             }}
           >
